@@ -94,6 +94,12 @@ export type FinancialTransaction = {
   occurred_on: string;
   origin: string;
   is_deleted: boolean;
+  integration_event_id?: number | null;
+  credit_card_id?: number | null;
+  statement_id?: number | null;
+  merchant_original?: string | null;
+  occurred_at?: string | null;
+  currency?: string | null;
 };
 
 export type FinancialCreditCard = {

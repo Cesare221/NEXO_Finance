@@ -1,5 +1,7 @@
 "use client";
 
+import { clientFetch as fetch } from "@/lib/client-fetch";
+
 import { LoaderCircle, Send, UserRound, X } from "lucide-react";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { FinMascot } from "@/components/brand-assets";

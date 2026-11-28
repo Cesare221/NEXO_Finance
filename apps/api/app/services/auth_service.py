@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Literal
 import uuid
@@ -23,7 +23,7 @@ from app.models.user import User
 
 
 def _export_value(value):
-    if isinstance(value, (datetime,)):
+    if isinstance(value, (datetime, date)):
         return value.isoformat()
     if isinstance(value, Decimal):
         return str(value)
@@ -294,6 +294,12 @@ def export_user_data(db: Session, user: User) -> dict:
     for name, model in collections.items():
         rows = db.query(model).filter(model.user_id == user.id).all()
         exported[name] = [_export_row(row) for row in rows]
+    from app.models.integration import ApplePayIntegration, ApplePayMapping, ApplePayEvent, ApplePayCategoryRule
+    integrations = db.query(ApplePayIntegration).filter_by(user_id=user.id).all()
+    exported['apple_pay_integrations'] = [_export_row(row, {'token_hash'}) for row in integrations]
+    integration_ids = [row.id for row in integrations]
+    for name, model in [('apple_pay_mappings', ApplePayMapping), ('apple_pay_events', ApplePayEvent), ('apple_pay_category_rules', ApplePayCategoryRule)]:
+        exported[name] = [_export_row(row) for row in db.query(model).filter(model.integration_id.in_(integration_ids)).all()]
     db.add(
         AuditEvent(
             user_id=user.id,

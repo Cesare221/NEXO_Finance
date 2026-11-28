@@ -17,6 +17,7 @@ from app.models.account_action_token import AccountActionToken
 from app.models.mfa_method import MfaMethod
 from app.models.mfa_recovery_code import MfaRecoveryCode
 from app.models.mfa_challenge import MfaChallenge
+from app.models.integration import ApplePayIntegration, ApplePayMapping, ApplePayEvent, ApplePayCategoryRule
 
 __all__ = [
     "User",

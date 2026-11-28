@@ -13,6 +13,8 @@ from app.api.auth import router as auth_router
 from app.api.assistant import router as assistant_router
 from app.api.financial import router as financial_router
 from app.api.health import router as health_router
+from app.api.apple_pay import router as apple_pay_router
+from fastapi.exceptions import RequestValidationError
 from app.core.config import settings
 from app.core.logging_config import _request_id_var, configure_logging
 from app.core.observability import init_observability
@@ -39,6 +41,15 @@ app = FastAPI(
     redoc_url=None if is_production else "/redoc",
     openapi_url=None if is_production else "/openapi.json",
 )
+
+
+@app.exception_handler(RequestValidationError)
+async def safe_integration_validation(request: Request, error: RequestValidationError):
+    if request.url.path.startswith('/integrations/apple-pay'):
+        return JSONResponse({'detail': 'Dados da integração inválidos.', 'code': 'invalid_payload',
+                             'fields': ['.'.join(str(p) for p in e['loc']) for e in error.errors()]}, status_code=422)
+    from fastapi.exception_handlers import request_validation_exception_handler
+    return await request_validation_exception_handler(request, error)
 
 if is_production:
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.host_allowlist)
@@ -74,6 +85,11 @@ async def api_security_headers(request: Request, call_next):
             status_code=413,
             headers={"X-Request-ID": request_id, "Cache-Control": "no-store"},
         )
+
+    if request.url.path.startswith('/integrations/apple-pay') and request.method in {'POST', 'PUT', 'PATCH'}:
+        if len(await request.body()) > 16_384:
+            return JSONResponse({'detail': 'Solicitação muito grande.'}, status_code=413,
+                                headers={'X-Request-ID': request_id, 'Cache-Control': 'no-store'})
 
     if request.method in {"POST", "PUT", "PATCH", "DELETE"} and request.url.path.startswith("/financial"):
         authorization = request.headers.get("authorization", "")
@@ -121,3 +137,4 @@ app.include_router(auth_router)
 app.include_router(account_security_router)
 app.include_router(financial_router)
 app.include_router(assistant_router)
+app.include_router(apple_pay_router)

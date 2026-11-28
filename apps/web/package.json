@@ -6,16 +6,17 @@
     "dev": "next dev -p 3000",
     "build": "next build",
     "start": "next start -p 3000",
-    "test": "node tests/smoke.mjs"
+    "test": "node tests/smoke.mjs",
+    "test:ux-pwa": "npx playwright test tests/ux-pwa.spec.mjs --browser=chromium"
   },
   "dependencies": {
-    "@sentry/nextjs": "^10.68.0",
+    "@sentry/nextjs": "^10.77.1",
     "@types/node": "^22.10.2",
     "@types/qrcode": ">=1.5.5",
     "@types/react": "^19.0.2",
     "@types/react-dom": "^19.0.2",
     "lucide-react": "^0.468.0",
-    "next": "15.5.23",
+    "next": "15.5.28",
     "qrcode": ">=1.5.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -23,7 +24,10 @@
     "typescript": "5.9.3"
   },
   "overrides": {
-    "postcss": "8.5.19",
-    "sharp": "0.35.0"
+    "postcss": "8.5.23",
+    "sharp": "0.35.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.62.1"
   }
 }

@@ -1,0 +1,365 @@
+{
+  "stats": [
+    {
+      "area": "apps/api/app",
+      "files": 53,
+      "lines": 6803
+    },
+    {
+      "area": "apps/web/app",
+      "files": 56,
+      "lines": 8188
+    },
+    {
+      "area": "apps/web/components",
+      "files": 36,
+      "lines": 5901
+    },
+    {
+      "area": "apps/web/lib",
+      "files": 7,
+      "lines": 522
+    },
+    {
+      "area": "apps/api/tests",
+      "files": 24,
+      "lines": 6479
+    },
+    {
+      "area": "scripts",
+      "files": 5,
+      "lines": 1083
+    }
+  ],
+  "api_routes": [
+    {
+      "file": "apps/api/app/api/account_security.py",
+      "line": 105,
+      "route": "@router.post(\"/email-verification/request\", status_code=202)"
+    },
+    {
+      "file": "apps/api/app/api/account_security.py",
+      "line": 121,
+      "route": "@router.post(\"/email-verification/confirm\")"
+    },
+    {
+      "file": "apps/api/app/api/account_security.py",
+      "line": 135,
+      "route": "@router.post(\"/password-reset/request\", status_code=202)"
+    },
+    {
+      "file": "apps/api/app/api/account_security.py",
+      "line": 151,
+      "route": "@router.post(\"/password-reset/confirm\")"
+    },
+    {
+      "file": "apps/api/app/api/account_security.py",
+      "line": 165,
+      "route": "@router.get(\"/mfa/status\", response_model=MfaStatusResponse)"
+    },
+    {
+      "file": "apps/api/app/api/account_security.py",
+      "line": 174,
+      "route": "@router.post(\"/mfa/enroll\", response_model=MfaEnrollResponse)"
+    },
+    {
+      "file": "apps/api/app/api/account_security.py",
+      "line": 187,
+      "route": "@router.post(\"/mfa/confirm\", response_model=MfaConfirmResponse)"
+    },
+    {
+      "file": "apps/api/app/api/account_security.py",
+      "line": 200,
+      "route": "@router.post(\"/mfa/challenge\", response_model=TokenResponse)"
+    },
+    {
+      "file": "apps/api/app/api/account_security.py",
+      "line": 217,
+      "route": "@router.post(\"/mfa/recovery-codes\", response_model=MfaConfirmResponse)"
+    },
+    {
+      "file": "apps/api/app/api/account_security.py",
+      "line": 230,
+      "route": "@router.delete(\"/mfa\")"
+    },
+    {
+      "file": "apps/api/app/api/assistant.py",
+      "line": 40,
+      "route": "@router.post(\"/messages\", response_model=AssistantMessageResponse)"
+    },
+    {
+      "file": "apps/api/app/api/assistant.py",
+      "line": 59,
+      "route": "@router.get(\"/proposals\", response_model=list[ActionProposalResponse])"
+    },
+    {
+      "file": "apps/api/app/api/assistant.py",
+      "line": 71,
+      "route": "@router.post(\"/proposals\", response_model=ActionProposalResponse, status_code=201)"
+    },
+    {
+      "file": "apps/api/app/api/assistant.py",
+      "line": 91,
+      "route": "@router.put(\"/proposals/{proposal_id}\", response_model=ActionProposalResponse)"
+    },
+    {
+      "file": "apps/api/app/api/assistant.py",
+      "line": 108,
+      "route": "@router.post(\"/proposals/{proposal_id}/cancel\", response_model=ActionProposalResponse)"
+    },
+    {
+      "file": "apps/api/app/api/assistant.py",
+      "line": 118,
+      "route": "@router.post(\"/proposals/{proposal_id}/confirm\", response_model=ConfirmProposalResponse)"
+    },
+    {
+      "file": "apps/api/app/api/assistant.py",
+      "line": 131,
+      "route": "@router.get(\"/audit-events\", response_model=list[AuditEventResponse])"
+    },
+    {
+      "file": "apps/api/app/api/auth.py",
+      "line": 105,
+      "route": "@router.post(\"/register\", response_model=RegistrationResponse, status_code=201)"
+    },
+    {
+      "file": "apps/api/app/api/auth.py",
+      "line": 133,
+      "route": "@router.post(\"/login\", response_model=LoginResponse)"
+    },
+    {
+      "file": "apps/api/app/api/auth.py",
+      "line": 156,
+      "route": "@router.post(\"/refresh\", response_model=TokenResponse)"
+    },
+    {
+      "file": "apps/api/app/api/auth.py",
+      "line": 170,
+      "route": "@router.post(\"/logout\", status_code=204)"
+    },
+    {
+      "file": "apps/api/app/api/auth.py",
+      "line": 181,
+      "route": "@router.get(\"/me\", response_model=MeResponse)"
+    },
+    {
+      "file": "apps/api/app/api/auth.py",
+      "line": 199,
+      "route": "@router.patch(\"/me\", response_model=MeResponse)"
+    },
+    {
+      "file": "apps/api/app/api/auth.py",
+      "line": 223,
+      "route": "@router.get(\"/me/export\")"
+    },
+    {
+      "file": "apps/api/app/api/auth.py",
+      "line": 235,
+      "route": "@router.delete(\"/me\", status_code=204)"
+    },
+    {
+      "file": "apps/api/app/api/auth.py",
+      "line": 249,
+      "route": "@router.get(\"/sessions\", response_model=list[UserSessionResponse])"
+    },
+    {
+      "file": "apps/api/app/api/auth.py",
+      "line": 257,
+      "route": "@router.delete(\"/sessions/{session_id}\", status_code=204)"
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 44,
+      "route": "@router.get(\"/demo-dataset\", response_model=DemoDatasetResponse)"
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 52,
+      "route": "@router.post(\"/demo-dataset\", response_model=DemoDatasetResponse, status_code=201)"
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 63,
+      "route": "@router.delete(\"/demo-dataset\", response_model=DemoDatasetResponse)"
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 71,
+      "route": "@router.get(\"/dashboard\", response_model=DashboardResponse)"
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 82,
+      "route": "@router.get(\"/accounts\", response_model=list[AccountResponse])"
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 90,
+      "route": "@router.post(\"/accounts\", response_model=AccountResponse, status_code=201)"
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 107,
+      "route": "@router.put(\"/accounts/{account_id}\", response_model=AccountResponse)"
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 119,
+      "route": "@router.delete(\"/accounts/{account_id}\", response_model=AccountResponse)"
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 128,
+      "route": "@router.get(\"/accounts/{account_id}/balance\", response_model=AccountBalanceResponse)"
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 140,
+      "route": "@router.get(\"/categories\", response_model=list[CategoryResponse])"
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 149,
+      "route": "@router.post(\"/categories\", response_model=CategoryResponse, status_code=201)"
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 160,
+      "route": "@router.put(\"/categories/{category_id}\", response_model=CategoryResponse)"
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 172,
+      "route": "@router.delete(\"/categories/{category_id}\", response_model=CategoryDeleteResponse)"
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 181,
+      "route": "@router.get(\"/transactions\", response_model=list[TransactionResponse])"
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 202,
+      "route": "@router.post(\"/transactions\", response_model=TransactionResponse, status_code=201)"
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 221,
+      "route": "@router.delete(\"/transactions/{transaction_id}\", response_model=TransactionResponse)"
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 230,
+      "route": "@router.get(\"/transfers\", response_model=list[TransferResponse])"
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 238,
+      "route": "@router.post(\"/transfers\", response_model=TransferResponse, status_code=201)"
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 255,
+      "route": "@router.get(\"/credit-cards\", response_model=list[CreditCardResponse])"
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 263,
+      "route": "@router.post(\"/credit-cards\", response_model=CreditCardResponse, status_code=201)"
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 280,
+      "route": "@router.put(\"/credit-cards/{card_id}\", response_model=CreditCardResponse)"
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 292,
+      "route": "@router.delete(\"/credit-cards/{card_id}\", response_model=CreditCardResponse)"
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 301,
+      "route": "@router.post("
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 323,
+      "route": "@router.post(\"/statements/{statement_id}/pay\", response_model=BillingStatementResponse)"
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 333,
+      "route": "@router.get(\"/installment-plans\", response_model=list[InstallmentPlanResponse])"
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 341,
+      "route": "@router.post("
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 362,
+      "route": "@router.post(\"/installments/{installment_id}/confirm\", response_model=InstallmentResponse)"
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 371,
+      "route": "@router.post(\"/recurring-rules\", response_model=RecurringRuleResponse, status_code=201)"
+    },
+    {
+      "file": "apps/api/app/api/financial.py",
+      "line": 390,
+      "route": "@router.post("
+    },
+    {
+      "file": "apps/api/app/api/health.py",
+      "line": 12,
+      "route": "@router.get(\"/health\")"
+    },
+    {
+      "file": "apps/api/app/api/health.py",
+      "line": 17,
+      "route": "@router.get(\"/ready\")"
+    },
+    {
+      "file": "apps/api/app/api/health.py",
+      "line": 50,
+      "route": "@router.get(\"/debug/sentry-test\", include_in_schema=False)"
+    }
+  ],
+  "largest_sources": [
+    [
+      6166,
+      "apps/web/app/globals.css"
+    ],
+    [
+      1718,
+      "apps/api/tests/test_financial.py"
+    ],
+    [
+      1125,
+      "apps/api/app/services/financial_service.py"
+    ],
+    [
+      646,
+      "apps/web/components/fin-conversation.tsx"
+    ],
+    [
+      589,
+      "apps/api/tests/test_auth.py"
+    ],
+    [
+      565,
+      "apps/api/app/services/demo_dataset_service.py"
+    ],
+    [
+      457,
+      "apps/api/tests/test_smoke_production.py"
+    ],
+    [
+      452,
+      "apps/api/app/services/assistant_service.py"
+    ]
+  ]
+}

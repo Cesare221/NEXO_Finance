@@ -1,5 +1,7 @@
 "use client";
 
+import { clientFetch as fetch } from "@/lib/client-fetch";
+
 import { CheckCircle2, FolderTree, LoaderCircle, Pencil, Plus, Tag, Trash2, X } from "lucide-react";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import type { CategoryDeleteResult, FinancialCategory } from "@/lib/financial-types";

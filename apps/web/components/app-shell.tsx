@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/demo-link";
 import { usePathname } from "next/navigation";
 import { Menu, MessageSquareText } from "lucide-react";
 import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
@@ -10,6 +10,7 @@ import { NavigationDrawer } from "@/components/navigation-drawer";
 import { PendingProposalsProvider, usePendingProposals } from "@/components/pending-proposals-provider";
 import { SessionProfile, SessionProvider } from "@/components/session-profile";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { isDemoPath } from "@/lib/client-fetch";
 
 const pageTitles: Record<string, string> = {
   "/dashboard": "Dashboard",
@@ -33,7 +34,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 }
 
 function AppShellContent({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
+  const currentPath = usePathname();
+  const demo = isDemoPath(currentPath);
+  const pathname = currentPath.replace(/^\/demo(?=\/|$)/, "") || "/dashboard";
   const { proposals } = usePendingProposals();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
@@ -45,8 +48,8 @@ function AppShellContent({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 1180px)");
-    setChatOpen(desktop.matches || pathname === "/fin");
-  }, [pathname]);
+    setChatOpen(pathname === "/fin" || (!demo && desktop.matches));
+  }, [demo, pathname]);
 
   useEffect(() => {
     const openChat = () => setChatOpen(true);

@@ -1,11 +1,14 @@
 "use client";
 
+import { clientFetch as fetch, isDemoPath } from "@/lib/client-fetch";
+
 import {
   ArrowDownLeft,
   ArrowUpRight,
   CalendarDays,
   CheckCircle2,
   LoaderCircle,
+  Pencil,
   ReceiptText,
   Tag,
   Trash2,
@@ -15,6 +18,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import type {
   FinancialAccount,
   FinancialCategory,
+  FinancialCreditCard,
   FinancialTransaction
 } from "@/lib/financial-types";
 
@@ -68,6 +72,8 @@ export function TransactionManager() {
   const [accounts, setAccounts] = useState<FinancialAccount[]>([]);
   const [categories, setCategories] = useState<FinancialCategory[]>([]);
   const [transactions, setTransactions] = useState<FinancialTransaction[]>([]);
+  const [cards, setCards] = useState<FinancialCreditCard[]>([]);
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [type, setType] = useState<TransactionType>("expense");
   const [accountId, setAccountId] = useState("");
   const [categoryId, setCategoryId] = useState("");
@@ -79,6 +85,9 @@ export function TransactionManager() {
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [originFilter, setOriginFilter] = useState("");
+  const [saveRule, setSaveRule] = useState(false);
+  const editingImported = transactions.find(item => item.id === editingId)?.origin === 'APPLE_PAY';
 
   const categoryOptions = useMemo(() => flattenCategories(categories), [categories]);
   const accountNames = useMemo(
@@ -97,12 +106,13 @@ export function TransactionManager() {
       setLoading(true);
       setError("");
       try {
-        const [accountsResponse, categoriesResponse, transactionsResponse] = await Promise.all([
+        const [accountsResponse, categoriesResponse, transactionsResponse, cardsResponse] = await Promise.all([
           fetch("/api/financial/accounts", { signal: controller.signal }),
           fetch("/api/financial/categories", { signal: controller.signal }),
-          fetch("/api/financial/transactions", { signal: controller.signal })
+          fetch("/api/financial/transactions", { signal: controller.signal }),
+          fetch("/api/financial/credit-cards", { signal: controller.signal })
         ]);
-        const failedResponse = [accountsResponse, categoriesResponse, transactionsResponse]
+        const failedResponse = [accountsResponse, categoriesResponse, transactionsResponse, cardsResponse]
           .find((response) => !response.ok);
         if (failedResponse) throw new Error(await readError(failedResponse));
 
@@ -115,6 +125,7 @@ export function TransactionManager() {
         setAccounts(activeAccounts);
         setCategories(categoryData);
         setTransactions(transactionData);
+        setCards(await cardsResponse.json() as FinancialCreditCard[]);
         setAccountId((current) => current || String(activeAccounts[0]?.id ?? ""));
       } catch (loadError) {
         if ((loadError as Error).name !== "AbortError") {
@@ -152,10 +163,13 @@ export function TransactionManager() {
 
     setSaving(true);
     try {
-      const response = await fetch("/api/financial/transactions", {
-        method: "POST",
+      const response = await fetch(editingImported ? `/api/integrations/apple-pay/transactions/${editingId}` : editingId ? `/api/financial/transactions/${editingId}` : "/api/financial/transactions", {
+        method: editingImported ? "PATCH" : editingId ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+        body: JSON.stringify(editingImported ? {
+          amount: numericAmount.toFixed(2), description: cleanDescription,
+          categoryId: categoryId ? Number(categoryId) : null, occurredOn, saveRule
+        } : {
           type,
           account_id: Number(accountId),
           category_id: categoryId ? Number(categoryId) : null,
@@ -168,17 +182,31 @@ export function TransactionManager() {
       if (!response.ok) throw new Error(await readError(response));
 
       const created = await response.json() as FinancialTransaction;
-      setTransactions((current) => [created, ...current]);
+      setTransactions((current) => editingId ? current.map(item => item.id === editingId ? created : item) : [created, ...current]);
+      setEditingId(null);
       setAmount("");
       setDescription("");
       setCategoryId("");
-      setSuccess(type === "expense" ? "Despesa adicionada ao histórico." : "Receita adicionada ao histórico.");
+      setSuccess(editingId ? "Movimentação atualizada." : type === "expense" ? "Despesa adicionada ao histórico." : "Receita adicionada ao histórico.");
       window.dispatchEvent(new Event("nexo:financial-data-changed"));
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : "Não foi possível salvar a movimentação.");
     } finally {
       setSaving(false);
     }
+  }
+
+  function startEdit(transaction: FinancialTransaction) {
+    setEditingId(transaction.id);
+    setType(transaction.type === 'card_purchase' ? 'expense' : transaction.type as TransactionType);
+    setAccountId(String(transaction.account_id));
+    setCategoryId(transaction.category_id ? String(transaction.category_id) : "");
+    setAmount(transaction.amount.replace(".", ","));
+    setDescription(transaction.description ?? "");
+    setOccurredOn(transaction.occurred_on);
+    setError("");
+    setSuccess("");
+    document.getElementById("transaction-description")?.focus();
   }
 
   async function deleteTransaction(transaction: FinancialTransaction) {
@@ -210,7 +238,7 @@ export function TransactionManager() {
         <div className="transaction-section-heading">
           <div>
             <span className="section-kicker">Registro manual</span>
-            <h2>Nova movimentação</h2>
+            <h2>{editingId ? "Editar movimentação" : "Nova movimentação"}</h2>
           </div>
           <ReceiptText aria-hidden="true" />
         </div>
@@ -218,11 +246,11 @@ export function TransactionManager() {
         <fieldset className="transaction-type-fieldset">
           <legend>Tipo</legend>
           <div className="transaction-type-control">
-            <button className={type === "expense" ? "active" : ""} type="button" aria-pressed={type === "expense"} onClick={() => setType("expense")}>
+            <button className={type === "expense" ? "active" : ""} type="button" disabled={editingImported} aria-pressed={type === "expense"} onClick={() => setType("expense")}>
               <ArrowUpRight aria-hidden="true" />
               Despesa
             </button>
-            <button className={type === "income" ? "active" : ""} type="button" aria-pressed={type === "income"} onClick={() => setType("income")}>
+            <button className={type === "income" ? "active" : ""} type="button" disabled={editingImported} aria-pressed={type === "income"} onClick={() => setType("income")}>
               <ArrowDownLeft aria-hidden="true" />
               Receita
             </button>
@@ -267,7 +295,7 @@ export function TransactionManager() {
             <label htmlFor="transaction-account">Conta</label>
             <div className="input-with-icon">
               <WalletCards aria-hidden="true" />
-              <select className="input" id="transaction-account" name="account_id" value={accountId} onChange={(event) => setAccountId(event.target.value)} disabled={loading || accounts.length === 0} required>
+              <select className="input" id="transaction-account" name="account_id" value={accountId} onChange={(event) => setAccountId(event.target.value)} disabled={editingImported || loading || accounts.length === 0} required>
                 <option value="">Selecione uma conta</option>
                 {accounts.map((account) => <option value={account.id} key={account.id}>{account.name}</option>)}
               </select>
@@ -285,6 +313,8 @@ export function TransactionManager() {
           </div>
         </div>
 
+        {editingImported && <label><input type="checkbox" checked={saveRule} onChange={e => setSaveRule(e.target.checked)} /> Usar esta categoria nas próximas compras deste estabelecimento</label>}
+
         <div className="transaction-feedback" aria-live="polite">
           {accounts.length === 0 && !loading && <p className="transaction-notice" role="status">Crie uma conta antes de registrar sua primeira movimentação.</p>}
           {error && <p className="error" role="alert">{error}</p>}
@@ -293,11 +323,13 @@ export function TransactionManager() {
 
         <button className="button transaction-submit" type="submit" disabled={saving || loading || accounts.length === 0}>
           {saving ? <LoaderCircle className="spin" aria-hidden="true" /> : <ReceiptText aria-hidden="true" />}
-          {saving ? "Salvando..." : "Adicionar movimentação"}
+          {saving ? "Salvando..." : editingId ? "Salvar alteração" : "Adicionar movimentação"}
         </button>
+        {editingId !== null && <button type="button" className="button secondary" onClick={() => {setEditingId(null); setAmount(""); setDescription("");}}>Cancelar edição</button>}
       </form>
 
       <section className="card transaction-history" aria-labelledby="transaction-history-title">
+        <label>Origem dos lançamentos<select className="input" value={originFilter} onChange={e => setOriginFilter(e.target.value)}><option value="">Todas as origens</option><option value="APPLE_PAY">Apple Pay</option><option value="manual">Manual</option></select></label>
         <div className="transaction-section-heading">
           <div>
             <span className="section-kicker">Atividade</span>
@@ -312,19 +344,21 @@ export function TransactionManager() {
           <div className="transaction-empty"><ReceiptText aria-hidden="true" /><strong>Nenhuma movimentação registrada</strong><span>Seu histórico começa com o primeiro lançamento.</span></div>
         ) : (
           <div className="transaction-list">
-            {transactions.map((transaction) => {
+            {transactions.filter(transaction => !originFilter || transaction.origin === originFilter).map((transaction) => {
               const income = transaction.type === "income" || transaction.type === "transfer_in";
               return (
-                <article className="transaction-row" key={transaction.id}>
+                <article className="transaction-row" id={`transaction-${transaction.id}`} key={transaction.id}>
                   <span className={`transaction-direction ${income ? "income" : "expense"}`}>{income ? <ArrowDownLeft aria-hidden="true" /> : <ArrowUpRight aria-hidden="true" />}</span>
                   <div className="transaction-copy">
                     <strong>{transaction.description || "Sem descrição"}</strong>
-                    <span>{categoryNames.get(transaction.category_id ?? -1) ?? (income ? "Receita" : "Despesa")}{" · "}{accountNames.get(transaction.account_id) ?? "Conta"}</span>
+                    {transaction.origin === 'APPLE_PAY' && <><span>Apple Pay</span><small>Evento #{transaction.integration_event_id} · {transaction.merchant_original ?? 'Estabelecimento não informado'}{transaction.occurred_at ? ` · ${new Date(transaction.occurred_at).toLocaleString('pt-BR')}` : ''}</small></>}
+                    <span>{categoryNames.get(transaction.category_id ?? -1) ?? (income ? "Receita" : "Despesa")}{" · "}{transaction.credit_card_id ? cards.find(c => c.id === transaction.credit_card_id)?.name ?? 'Cartão' : accountNames.get(transaction.account_id) ?? "Conta"}</span>
                   </div>
                   <div className={`transaction-value ${income ? "income" : "expense"}`}>
                     <strong>{income ? "+" : "-"}{formatCurrency(transaction.amount)}</strong>
                     <span>{formatDate(transaction.occurred_on)}</span>
                   </div>
+                  {((typeof window !== "undefined" && isDemoPath(window.location.pathname) && ["income", "expense"].includes(transaction.type)) || transaction.origin === 'APPLE_PAY') && <button className="transaction-delete" type="button" aria-label={`Editar ${transaction.description || "movimentação"}`} onClick={() => { setSaveRule(false); startEdit(transaction); }}><Pencil aria-hidden="true" /></button>}
                   <button
                     className="transaction-delete"
                     type="button"

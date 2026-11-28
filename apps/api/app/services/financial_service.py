@@ -3,6 +3,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 from fastapi import HTTPException, status
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import set_committed_value
 
@@ -488,6 +489,8 @@ def create_transaction(
     description: str | None,
     occurred_on: date,
     origin: str,
+    *,
+    commit: bool = True,
 ) -> Transaction:
     if transaction_type not in TRANSACTION_CREATE_TYPES:
         raise HTTPException(
@@ -507,8 +510,11 @@ def create_transaction(
         origin=origin,
     )
     db.add(transaction)
-    db.commit()
-    db.refresh(transaction)
+    if commit:
+        db.commit()
+        db.refresh(transaction)
+    else:
+        db.flush()
     return transaction
 
 
@@ -520,6 +526,7 @@ def list_transactions(
     category_id: int | None = None,
     start_date: date | None = None,
     end_date: date | None = None,
+    origin: str | None = None,
 ) -> list[Transaction]:
     query = db.query(Transaction).filter(
         Transaction.user_id == user_id,
@@ -541,6 +548,8 @@ def list_transactions(
         query = query.filter(Transaction.occurred_on >= start_date)
     if end_date is not None:
         query = query.filter(Transaction.occurred_on <= end_date)
+    if origin is not None:
+        query = query.filter(Transaction.origin == origin)
     return query.order_by(Transaction.occurred_on.desc(), Transaction.id.desc()).all()
 
 
@@ -552,6 +561,42 @@ def delete_transaction(db: Session, user_id: int, transaction_id: int) -> Transa
     )
     if not transaction:
         raise _not_found("Transaction")
+
+    # These movements belong to aggregates whose balances/state cannot be
+    # updated by the generic soft-delete endpoint. Keep both the movement and
+    # its aggregate intact until a dedicated cancellation workflow is available.
+    linked = (
+        transaction.type not in TRANSACTION_CREATE_TYPES
+        or transaction.credit_card_id is not None
+        or transaction.statement_id is not None
+        or transaction.origin in {
+            "transfer", "credit_card", "credit_card_payment", "installment", "recurring"
+        }
+    )
+    if not linked:
+        # Relationships also protect legacy rows with missing origin metadata.
+        linked = (
+            db.query(Transfer.id)
+            .filter(or_(
+                Transfer.out_transaction_id == transaction.id,
+                Transfer.in_transaction_id == transaction.id,
+            ))
+            .first() is not None
+            or db.query(Installment.id)
+            .filter(Installment.transaction_id == transaction.id)
+            .first() is not None
+            or db.query(RecurringRule.id)
+            .filter(RecurringRule.last_transaction_id == transaction.id)
+            .first() is not None
+        )
+    if linked:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                "Esta movimentação está vinculada a uma transferência, fatura, "
+                "parcela ou recorrência e não pode ser excluída individualmente."
+            ),
+        )
     transaction.is_deleted = True
     db.commit()
     db.refresh(transaction)
@@ -858,8 +903,14 @@ def create_card_purchase(
     description: str | None,
     category_id: int | None,
     occurred_on: date,
+    *,
+    commit: bool = True,
 ) -> Transaction:
-    card = _get_card(db, user_id, card_id)
+    card = db.query(CreditCard).filter(
+        CreditCard.id == card_id, CreditCard.user_id == user_id
+    ).with_for_update().first()
+    if not card:
+        raise _not_found("Credit card")
     if card.is_archived:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -867,6 +918,8 @@ def create_card_purchase(
         )
     _validate_category(db, user_id, category_id)
     statement = _get_or_create_statement(db, user_id, card, occurred_on)
+    if statement.status != 'open' or statement.paid_amount:
+        raise HTTPException(409, 'Não é possível adicionar compras a uma fatura já paga ou parcialmente paga.')
     transaction = Transaction(
         user_id=user_id,
         account_id=card.payment_account_id,
@@ -881,8 +934,11 @@ def create_card_purchase(
     )
     statement.total_amount = Decimal(statement.total_amount) + amount
     db.add(transaction)
-    db.commit()
-    db.refresh(transaction)
+    if commit:
+        db.commit()
+        db.refresh(transaction)
+    else:
+        db.flush()
     return transaction
 
 
@@ -896,9 +952,13 @@ def pay_statement(
     )
     if not statement:
         raise _not_found("Billing statement")
+    # Match the card -> statement lock order used by purchases and imported edits.
+    card = db.query(CreditCard).filter(
+        CreditCard.id == statement.credit_card_id, CreditCard.user_id == user_id
+    ).with_for_update().one()
+    statement = db.query(BillingStatement).filter_by(id=statement_id, user_id=user_id).populate_existing().with_for_update().one()
     if statement.status == "paid":
         return statement
-    card = _get_card(db, user_id, statement.credit_card_id)
     outstanding = Decimal(statement.total_amount) - Decimal(statement.paid_amount)
     if outstanding > Decimal("0.00"):
         payment = Transaction(

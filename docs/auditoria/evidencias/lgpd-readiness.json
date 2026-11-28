@@ -1,0 +1,10 @@
+{
+  "status": "ok",
+  "checked_files": [
+    "docs\\LGPD_READINESS.md",
+    "apps/web/app/privacidade/page.tsx",
+    "docs/DATA_RETENTION.md"
+  ],
+  "missing_count": 0,
+  "missing": []
+}

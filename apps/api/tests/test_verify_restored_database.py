@@ -10,9 +10,12 @@ import os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "scripts"))
 
 from verify_restored_database import (
+    FOREIGN_KEY_CHECKS,
+    REQUIRED_TABLES,
     parse_args,
     validate_database_url,
     check_migration_head,
+    check_database_revision,
     check_tables,
     check_row_counts,
     check_foreign_key_orphans,
@@ -105,14 +108,10 @@ class TestCheckTables:
         """All required tables present should pass."""
         mock_cursor = Mock()
         mock_cursor.fetchall.return_value = [
-            {"table_name": t} for t in [
-                "users", "accounts", "categories", "transactions",
-                "cards", "account_action_tokens", "mfa_methods",
-                "mfa_recovery_codes", "mfa_challenges",
-            ]
+            {"table_name": table} for table in REQUIRED_TABLES
         ]
         missing, ok = check_tables(mock_cursor)
-        assert missing == 0
+        assert missing == []
         assert ok is True
 
     def test_missing_tables(self):
@@ -122,8 +121,39 @@ class TestCheckTables:
             {"table_name": t} for t in ["users", "accounts"]
         ]
         missing, ok = check_tables(mock_cursor)
-        assert missing == 7  # 9 required - 2 present
+        assert len(missing) == len(REQUIRED_TABLES) - 1
         assert ok is False
+
+
+class TestCheckDatabaseRevision:
+    """Test restored database Alembic revision checking."""
+
+    def test_database_revision_matches_expected_head(self):
+        """The restored database revision should match the expected head."""
+        mock_cursor = Mock()
+        mock_cursor.fetchall.return_value = [{"version_num": "e3b7a12c9d40"}]
+        revision, ok = check_database_revision(mock_cursor, "e3b7a12c9d40")
+        assert ok is True
+        assert revision == "e3b7a12c9d40"
+
+    def test_database_revision_mismatch_fails(self):
+        """A restored database at an old revision should fail."""
+        mock_cursor = Mock()
+        mock_cursor.fetchall.return_value = [{"version_num": "c91d4e7a2f10"}]
+        revision, ok = check_database_revision(mock_cursor, "e3b7a12c9d40")
+        assert ok is False
+        assert "expected e3b7a12c9d40" in revision
+
+    def test_multiple_database_revisions_fail(self):
+        """The restored database should have exactly one revision row."""
+        mock_cursor = Mock()
+        mock_cursor.fetchall.return_value = [
+            {"version_num": "one"},
+            {"version_num": "two"},
+        ]
+        revision, ok = check_database_revision(mock_cursor, None)
+        assert ok is False
+        assert "Expected one database revision" in revision
 
 
 class TestCheckRowCounts:
@@ -133,14 +163,12 @@ class TestCheckRowCounts:
         """Counts should be returned for each table."""
         mock_cursor = Mock()
         mock_cursor.fetchone.side_effect = [
-            {"cnt": 10}, {"cnt": 5}, {"cnt": 20},
-            {"cnt": 100}, {"cnt": 3}, {"cnt": 2},
-            {"cnt": 1}, {"cnt": 1}, {"cnt": 0},
+            {"cnt": index} for index in range(len(REQUIRED_TABLES))
         ]
         counts = check_row_counts(mock_cursor)
-        assert len(counts) == 9
-        assert counts["users"] == 10
-        assert counts["transactions"] == 100
+        assert len(counts) == len(REQUIRED_TABLES)
+        assert counts["users"] == 0
+        assert counts["transactions"] == REQUIRED_TABLES.index("transactions")
 
 
 class TestCheckForeignKeyOrphans:
@@ -152,15 +180,14 @@ class TestCheckForeignKeyOrphans:
         mock_cursor.fetchone.return_value = {"cnt": 0}
         orphans = check_foreign_key_orphans(mock_cursor)
         assert all(v == 0 for v in orphans.values())
-        assert len(orphans) == 9  # Number of FK checks
+        assert len(orphans) == len(FOREIGN_KEY_CHECKS)
 
     def test_orphans_found(self):
         """Orphans should be reported."""
         mock_cursor = Mock()
+        target = ("mfa_methods", "user_id", "users", "id")
         mock_cursor.fetchone.side_effect = [
-            {"cnt": 0}, {"cnt": 3}, {"cnt": 0},
-            {"cnt": 0}, {"cnt": 0}, {"cnt": 0},
-            {"cnt": 0}, {"cnt": 0}, {"cnt": 0},
+            {"cnt": 3 if check == target else 0} for check in FOREIGN_KEY_CHECKS
         ]
         orphans = check_foreign_key_orphans(mock_cursor)
         assert orphans["mfa_methods.user_id -> users.id"] == 3
@@ -171,7 +198,8 @@ class TestMain:
 
     @patch("verify_restored_database.psycopg2.connect")
     @patch("verify_restored_database.validate_database_url")
-    @patch("verify_restored_database.check_migration_head")
+    @patch("verify_restored_database.check_local_migration_head")
+    @patch("verify_restored_database.check_database_revision")
     @patch("verify_restored_database.check_tables")
     @patch("verify_restored_database.check_row_counts")
     @patch("verify_restored_database.check_foreign_key_orphans")
@@ -180,6 +208,7 @@ class TestMain:
         mock_orphans,
         mock_counts,
         mock_tables,
+        mock_database_revision,
         mock_head,
         mock_validate,
         mock_connect,
@@ -188,23 +217,13 @@ class TestMain:
         # Setup mocks
         mock_validate.return_value = ("staging-host", False)
         mock_head.return_value = ("c91d4e7a2f10", True)
-        mock_tables.return_value = (0, True)
-        mock_counts.return_value = {t: 10 for t in [
-            "users", "accounts", "categories", "transactions",
-            "cards", "account_action_tokens", "mfa_methods",
-            "mfa_recovery_codes", "mfa_challenges",
-        ]}
-        mock_orphans.return_value = {k: 0 for k in [
-            "account_action_tokens.user_id -> users.id",
-            "mfa_methods.user_id -> users.id",
-            "mfa_recovery_codes.method_id -> mfa_methods.id",
-            "mfa_challenges.user_id -> users.id",
-            "user_sessions.user_id -> users.id",
-            "accounts.user_id -> users.id",
-            "transactions.account_id -> accounts.id",
-            "categories.user_id -> users.id",
-            "cards.user_id -> users.id",
-        ]}
+        mock_database_revision.return_value = ("c91d4e7a2f10", True)
+        mock_tables.return_value = ([], True)
+        mock_counts.return_value = {table: 10 for table in REQUIRED_TABLES}
+        mock_orphans.return_value = {
+            f"{child_table}.{child_col} -> {parent_table}.{parent_col}": 0
+            for child_table, child_col, parent_table, parent_col in FOREIGN_KEY_CHECKS
+        }
 
         mock_conn = Mock()
         mock_cursor = Mock()

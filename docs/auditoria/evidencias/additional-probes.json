@@ -1,0 +1,20 @@
+{
+  "retention": {
+    "expired_ages_days": [
+      1,
+      29,
+      31
+    ],
+    "before": 3,
+    "after": 0,
+    "deleted": 3
+  },
+  "dashboard_period": {
+    "period_income": "50.00",
+    "chart_income": "150.00"
+  },
+  "python_scrub": {
+    "url_query_retained": true,
+    "exception_text_retained": true
+  }
+}

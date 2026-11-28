@@ -1,0 +1,10 @@
+{
+  "revision_initial": "a8afd2d9611a86977357c713d06fcbc4f91c2ecf",
+  "revision_final": "a8afd2d9611a86977357c713d06fcbc4f91c2ecf",
+  "baseline_files": 548,
+  "changed_preexisting": [],
+  "missing_preexisting": [],
+  "new_outside_audit": [],
+  "scope": "Versionados e não ignorados; caches ignorados de ferramentas não são considerados fontes.",
+  "passed": true
+}

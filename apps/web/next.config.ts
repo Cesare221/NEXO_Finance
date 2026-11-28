@@ -44,6 +44,10 @@ const nextConfig: NextConfig = {
         headers: securityHeaders
       },
       {
+        source: "/demo/:path*",
+        headers: [{ key: "Content-Security-Policy", value: contentSecurityPolicy.replace(/connect-src [^;]+/, isProduction ? "connect-src 'self'" : "connect-src 'self' ws://localhost:*") }]
+      },
+      {
         source: "/sw.js",
         headers: [
           { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/demo-link";
 import { usePathname } from "next/navigation";
 import { RefObject, useEffect, useRef } from "react";
 import {
@@ -35,7 +35,7 @@ type NavigationDrawerProps = {
 };
 
 export function NavigationDrawer({ open, onClose, triggerRef, pendingCount }: NavigationDrawerProps) {
-  const pathname = usePathname();
+  const pathname = usePathname().replace(/^\/demo(?=\/|$)/, "") || "/dashboard";
   const drawerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {

@@ -1,6 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import { clientFetch as fetch } from "@/lib/client-fetch";
+
+import Link from "@/components/demo-link";
 import {
   ArrowDownRight,
   ArrowUpRight,

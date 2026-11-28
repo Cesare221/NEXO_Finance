@@ -112,7 +112,7 @@ Conforme a LGPD, o titular tem direito a:
 - **Portabilidade**: Solicitar exportacao dos dados em formato estruturado.
 - **Eliminacao**: Solicitar exclusao dos dados pessoais.
 - **Revogacao de consentimento**: Revogar consentimento para tratamento de dados.
-- **Oposicao**: Opor-se ao tratamento de dados em bestimmte situações.
+- **Oposicao**: Opor-se ao tratamento de dados em determinadas situacoes.
 
 Solicitacoes que dependam de obrigacao legal, oposicao, anonimizacao ou revisao de retencao precisam de processo operacional e canal humano documentado.
 
@@ -120,6 +120,6 @@ Solicitacoes que dependam de obrigacao legal, oposicao, anonimizacao ou revisao 
 
 Para solicitacoes de dados ou duvidas sobre retencao:
 
-- **Encarregado de dados**: [definir email]
-- **Canal de suporte**: [definir canal]
+- **Encarregado ou responsavel LGPD**: pendente de preenchimento em `docs/LGPD_READINESS.md` (`DPO_OR_RESPONSIBLE_PERSON`).
+- **Canal de privacidade**: pendente de preenchimento em `docs/LGPD_READINESS.md` (`PRIVACY_CONTACT_CHANNEL`).
 - **Prazo de resposta**: 15 dias uteis (conforme Art. 18, LGPD)

@@ -11,7 +11,8 @@ SENSITIVE_KEYS = {
     "authorization", "cookie", "set-cookie", "password", "token", "access_token",
     "refresh_token", "challenge_token", "totp", "mfa_code", "recovery_code",
     "email", "phone", "ip_address", "amount", "balance", "description",
-    "chat_message", "request_body",
+    "chat_message", "request_body", "merchant", "merchant_original", "cardreference",
+    "card_reference", "token_hash", "payload", "integration_token",
 }
 
 REQUEST_KEYS_TO_REMOVE = {"data", "cookies"}
@@ -41,6 +42,10 @@ def scrub_sentry_event(event: dict[str, Any], hint: Any) -> dict[str, Any] | Non
     event is intentionally empty after scrubbing (which should not
     normally happen).
     """
+    # Exception frames may otherwise capture bearer credentials in local variables.
+    for exception in event.get('exception', {}).get('values', []):
+        for frame in exception.get('stacktrace', {}).get('frames', []):
+            frame.pop('vars', None)
     # Scrub request headers
     if "request" in event:
         request = event["request"]
@@ -90,6 +95,7 @@ def init_observability() -> None:
         environment=settings.sentry_environment,
         release=settings.sentry_release or None,
         send_default_pii=False,
+        include_local_variables=False,
         traces_sample_rate=settings.sentry_traces_sample_rate,
         before_send=scrub_sentry_event,
     )

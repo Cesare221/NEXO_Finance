@@ -1,0 +1,54 @@
+{
+  "revoked_session": {
+    "access_after_logout_http": 200,
+    "refresh_after_logout_http": 401
+  },
+  "mfa_reenrollment": {
+    "enabled_before": true,
+    "reenroll_http": 200,
+    "enabled_after": false,
+    "next_login_status": "authenticated"
+  },
+  "transfer_leg_deletion": {
+    "delete_http": 200,
+    "combined_before": "100.00",
+    "combined_after": "125.00"
+  },
+  "purchase_deletion": {
+    "delete_http": 200,
+    "statement_total_after_delete": "100.00",
+    "active_purchases": 0
+  },
+  "purchase_after_paid": {
+    "status": "paid",
+    "total": "125.00",
+    "paid": "100.00",
+    "dashboard_open_total": "0.00",
+    "used_limit": "0"
+  },
+  "installment_rounding": {
+    "total": "0.04",
+    "count": 6,
+    "amounts": [
+      "0.01",
+      "0.01",
+      "0.01",
+      "0.01",
+      "0.01",
+      "-0.01"
+    ]
+  },
+  "recurring_retry": {
+    "same_date_transactions": 2,
+    "next_occurrence": "2026-12-01"
+  },
+  "proposal_atomicity": {
+    "proposal_status": "confirmed",
+    "persisted_transactions": 1,
+    "execution_records": 0
+  },
+  "isolation_positive_control": {
+    "foreign_balance_http": 404,
+    "foreign_delete_http": 404
+  }
+}

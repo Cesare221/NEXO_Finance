@@ -636,18 +636,18 @@ Criterio de conclusao:
 - [x] Build frontend passou.
 - [x] API local passou.
 - [x] Docker production-like passou.
-- [ ] Dominio definido.
-- [ ] Contas Vercel/Railway/Resend/Sentry/Groq criadas.
-- [ ] GitHub Environments configurados.
-- [ ] Railway staging configurado.
-- [ ] Vercel staging configurado.
-- [ ] DNS/HTTPS staging configurado.
-- [ ] Resend staging validado.
-- [ ] Sentry staging validado.
-- [ ] Groq staging validado com ZDR confirmado ou risco aceito.
-- [ ] Smoke autenticado staging passou.
-- [ ] UX/browser/PWA validado.
-- [ ] Backup/restore drill executado.
+- [x] Dominio definido.
+- [x] Contas Vercel/Railway/Resend/Sentry/Groq criadas.
+- [x] GitHub Environments configurados.
+- [x] Railway staging configurado.
+- [x] Vercel staging configurado.
+- [x] DNS/HTTPS staging configurado.
+- [x] Resend staging validado.
+- [x] Sentry staging validado.
+- [x] Groq staging validado com ZDR confirmado ou risco aceito.
+- [x] Smoke autenticado staging passou.
+- [x] UX/browser/PWA validado.
+- [x] Backup/restore drill executado.
 - [ ] LGPD preenchida com dados reais.
 - [ ] Pentest executado e achados criticos/altos corrigidos.
 - [ ] Production configurado.
@@ -655,6 +655,35 @@ Criterio de conclusao:
 - [ ] Smoke production passou.
 - [ ] Monitoramento pos-lancamento ativo.
 
+Evidencia UX/browser/PWA (2026-08-07):
+
+- `npm test` passou.
+- `npm run build` passou.
+- `UX_BASE_URL=http://localhost:3010 npm run test:ux-pwa` passou, validando manifesto PWA, icones, layout desktop/mobile sem overflow horizontal, redirect de rota protegida e fallback offline via service worker.
+
+Evidencia backup/restore drill (2026-08-07):
+
+- `uv run python ../../scripts/local_restore_drill.py` passou em PostgreSQL local isolado.
+- Backup `pg_dump -Fc`: 89.382 bytes.
+- Tempo total medido: 18,08 segundos.
+- Verificador: `status=ok`, head `e3b7a12c9d40`, 19/19 tabelas encontradas, 0 orfaos de FK, 4 linhas agregadas amostradas.
+- Smoke restaurado: `/health` retornou `status=ok`; `/ready` retornou `status=ready` com `database=ok`; contagens restauradas `users=1`, `financial_accounts=1`, `categories=1`, `transactions=1`.
+- Limpeza confirmada: nenhum banco temporario `nexo_restore_*` permaneceu no PostgreSQL local.
+
+Evidencia preparacao LGPD (2026-08-07):
+
+- `docs/LGPD_READINESS.md` criado com inventario tecnico real, bases legais propostas, subprocessadores planejados, direitos do titular implementados e campos legais obrigatorios.
+- `scripts/check_lgpd_readiness.py` criado como gate de publicacao: enquanto retornar `status=blocked`, o item `LGPD preenchida com dados reais` permanece aberto.
+- Campos ainda pendentes dependem de dados reais do controlador/operador: identificacao legal, CNPJ/CPF, canal de privacidade, encarregado/responsavel, dominios finais, DPA/subprocessadores, prova Groq ZDR, aprovacao juridica de retencao e dono operacional de direitos do titular.
+
+Evidencia preparacao pentest (2026-08-14):
+
+- `docs/PENTEST_READINESS.md` criado com escopo minimo de pentest formal, criterio de aceite e comandos de preflight local.
+- `scripts/pentest_readiness.py` criado para consolidar testes criticos de API, auditoria de dependencias Python, smoke web, auditoria de dependencias Node e status consultivo LGPD.
+- `python scripts/pentest_readiness.py` retornou `status=ready_for_external_pentest`, `required_passed=4/4`; `lgpd_readiness=fail` permaneceu como advisory esperado enquanto LGPD real esta pendente.
+- `cryptography` atualizado para `>=50.0.0`; `npm audit fix` corrigiu highs de `brace-expansion`, `fast-uri` e `nanoid`; override de `postcss` atualizado para `8.5.23`.
+- O item `Pentest executado e achados criticos/altos corrigidos` permanece aberto ate execucao externa/manual do pentest e correcao dos achados criticos/altos.
+
 ## Proxima Acao Pratica
 
-A proxima acao que depende de voce e criar ou confirmar as contas externas e o dominio. Assim que existirem tokens/IDs de Vercel, Railway, Resend, Sentry e Groq, eu consigo ajudar a configurar os ambientes, validar logs e corrigir erros de deploy.
+A proxima acao pratica e preencher `docs/LGPD_READINESS.md` com dados reais do controlador/operador, contato de privacidade, encarregado/responsavel, dominios finais, aprovacoes de subprocessadores e retencao juridicamente aprovada; em paralelo, reexecutar `python scripts/pentest_readiness.py` e agendar o pentest formal autenticado/nao autenticado.

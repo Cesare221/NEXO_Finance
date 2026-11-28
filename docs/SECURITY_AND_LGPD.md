@@ -31,14 +31,20 @@ O modelo e tratado como entrada nao confiavel. Ele pode solicitar apenas:
 
 Toda ferramenta valida argumentos no servidor. IDs de conta e categoria sao novamente verificados contra o usuario. O modelo nunca recebe segredos, credenciais de banco ou ferramenta de execucao financeira. Falha, timeout ou limite da Groq ativa o mecanismo local.
 
+## Prontidao LGPD E Dados Reais
+
+A fonte operacional para publicacao esta em `docs/LGPD_READINESS.md`. Ela consolida inventario de dados, bases legais propostas, subprocessadores planejados, direitos do titular ja implementados e campos legais que dependem do operador/controlador.
+
+Antes de receber dados reais em producao, execute `python scripts/check_lgpd_readiness.py` a partir da raiz do repositorio. O resultado precisa ser `status=ok`; `status=blocked` significa que o checklist executivo de LGPD deve permanecer aberto.
+
 ## Bloqueadores Antes Da Producao Publica
 
 - Configurar verificacao de e-mail, recuperacao de senha e MFA ou passkeys com provedores reais.
-- Preencher identificacao legal do operador, encarregado, contato e prazos de retencao no Aviso de Privacidade.
+- Preencher todos os campos obrigatorios em `docs/LGPD_READINESS.md` e publicar identificacao legal, encarregado/responsavel, contato e prazos aprovados no Aviso de Privacidade.
 - Assinar e revisar termos de tratamento de dados dos subprocessadores; habilitar Zero Data Retention na Groq.
 - Ativar TLS, criptografia de banco e backups, banco privado, rotacao de segredos e separacao entre homologacao e producao.
 - Configurar WAF, protecao contra bots, alertas de credential stuffing e monitoramento de anomalias.
-- Executar pentest independente autenticado e nao autenticado, incluindo IDOR, CSRF, SSRF e prompt injection.
+- Executar `python scripts/pentest_readiness.py` e depois pentest independente autenticado e nao autenticado, incluindo IDOR, CSRF, SSRF e prompt injection.
 - Testar restauracao de backup e resposta a incidente antes de receber dados reais.
 
 ## Direitos Do Titular

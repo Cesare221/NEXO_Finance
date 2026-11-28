@@ -1,0 +1,24 @@
+{
+  "required_files": [
+    "AUDITORIA_GERAL.md",
+    "ANALISE_CONCORRENTES.md",
+    "MELHORIAS_RECOMENDADAS.md",
+    "BACKLOG_PRIORIZADO.md",
+    "ROADMAP_EVOLUCAO.md"
+  ],
+  "task_count": 33,
+  "priorities": {
+    "P0": 2,
+    "P1": 12,
+    "P2": 17,
+    "P3": 2
+  },
+  "types": {
+    "Correção": 18,
+    "Melhoria": 10,
+    "Nova funcionalidade": 5
+  },
+  "invalid_links": [],
+  "invalid_task_ids": [],
+  "all_fields_populated": true
+}

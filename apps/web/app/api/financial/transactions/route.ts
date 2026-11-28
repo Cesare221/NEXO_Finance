@@ -36,7 +36,7 @@ export async function GET(request: Request) {
   try {
     const sourceUrl = new URL(request.url);
     const query = new URLSearchParams();
-    for (const key of ["type", "account_id", "category_id", "start_date", "end_date"]) {
+    for (const key of ["type", "account_id", "category_id", "start_date", "end_date", "origin"]) {
       const value = sourceUrl.searchParams.get(key);
       if (value) query.set(key, value);
     }

@@ -1,0 +1,60 @@
+AUDITORIA NEXO FINANCE — coleta 26/10/2026; encerramento 27/10/2026
+Revisão: a8afd2d9611a86977357c713d06fcbc4f91c2ecf + alterações locais preexistentes.
+
+QUALIDADE ATUAL
+Base funcional e identidade visual consistentes; prontidão insuficiente para ampliar uso com dados reais antes de corrigir segurança e integridade financeira. Não foi constatado incidente de produção nesta auditoria local.
+
+PONTOS FORTES
+Arquitetura Next/FastAPI/SQLAlchemy adequada; autorização por usuário; Argon2, tokens por fingerprint e TOTP cifrado; revisão humana do Fin; temas e demonstração; suíte API relevante.
+
+PRINCIPAIS PROBLEMAS
+Exclusão de movimento vinculado altera saldo/fatura; versões com alertas críticos; reinscrição remove MFA ativo; access token sobrevive a logout até expirar; confirmação do Fin pode persistir parcialmente; repetição duplica recorrência; compra após pagamento oculta residual; gráfico usa período divergente; sanitização deixa dados sintéticos sensíveis passar.
+
+VALIDAÇÃO
+API: 274 passaram, 1 desmarcado, módulo de migrações ignorado.
+TypeScript, build e smoke estático: passaram.
+UX/PWA: 1 passou, 2 falharam; causas e limites documentados.
+npm: 6 pacotes vulneráveis (2 críticos/4 altos).
+pip-audit: 23 entradas em 4 pacotes; não são 23 vulnerabilidades únicas.
+14 capturas locais revisadas; nenhuma integração real acionada.
+
+CONCORRENTES
+Mobills, Organizze, Minhas Economias, YNAB e Wallet by BudgetBakers — fontes oficiais; funcionalidades documentadas, sem teste de contas nos produtos.
+
+LACUNAS RELEVANTES
+Edição/filtros de lançamentos; interface de transferências/parcelas/recorrência; orçamento mensal; importação CSV com prévia/deduplicação. Metas e Open Finance ficam condicionados a validação.
+
+TOP 10 IMPACTO/ESFORÇO
+1. AUD-001: proteger exclusão de movimentos vinculados.
+2. AUD-004: proteger reinscrição de MFA.
+3. AUD-008: corrigir distribuição de centavos.
+4. AUD-009: unificar período do dashboard.
+5. AUD-003: reconciliar residual de fatura.
+6. AUD-014: alinhar versão da política aceita.
+7. AUD-011: tornar auditorias do CI bloqueantes.
+8. AUD-020: separar erro de ausência de dados.
+9. AUD-019: tornar primeiros passos acionáveis.
+10. AUD-023: alinhar mensagens ao estado real.
+O ranking não substitui a urgência de dependências, sessões, atomicidade, idempotência e privacidade.
+
+BACKLOG
+33 tarefas: P0=2; P1=12; P2=17; P3=2.
+18 correções; 10 melhorias; 5 novas funcionalidades.
+
+SEQUÊNCIA
+Fase 1: segurança, estabilidade e integridade (5–8 semanas indicativas).
+Fase 2: estrutura, experiência e operação (5–8 semanas).
+Fase 3: jornadas financeiras, orçamento piloto e CSV (4–7 semanas + observação).
+Fase 4: metas, estudo de Open Finance e otimizações medidas (pesquisa inicial de1–2 semanas; integração não estimável).
+Premissa: uma pessoa de engenharia com apoio pontual; faixas com incerteza, sem compromisso de prazo ou custo monetário.
+
+DOCUMENTOS GERADOS
+docs/auditoria/AUDITORIA_GERAL.md
+docs/auditoria/ANALISE_CONCORRENTES.md
+docs/auditoria/MELHORIAS_RECOMENDADAS.md
+docs/auditoria/BACKLOG_PRIORIZADO.md
+docs/auditoria/ROADMAP_EVOLUCAO.md
+Evidências sanitizadas: docs/auditoria/evidencias/
+
+PRESERVAÇÃO
+548 arquivos preexistentes conferidos por SHA-256; nenhum alterado ou removido pela auditoria. Nenhum novo arquivo não ignorado fora de docs/auditoria. Nenhuma correção de código, instalação, migração ou acesso à produção. Preview local encerrado.

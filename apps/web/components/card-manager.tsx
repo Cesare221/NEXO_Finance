@@ -1,5 +1,7 @@
 "use client";
 
+import { clientFetch as fetch } from "@/lib/client-fetch";
+
 import {
   Archive,
   CalendarDays,

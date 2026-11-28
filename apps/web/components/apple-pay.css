@@ -1,0 +1,20 @@
+.apple-pay-panel { display: grid; gap: 1rem; min-width: 0; }
+.apple-pay-panel h2 { display: flex; align-items: center; gap: .6rem; }
+.apple-pay-panel p, .apple-pay-panel li { line-height: 1.6; }
+.apple-pay-panel label { display: grid; gap: .4rem; min-width: 0; }
+.apple-pay-panel .input { width: 100%; min-width: 0; }
+.apple-pay-form, .apple-pay-actions, .apple-pay-metrics { display: flex; gap: .8rem; flex-wrap: wrap; align-items: flex-end; }
+.apple-pay-form > label { flex: 1 1 180px; }
+.apple-pay-metrics { align-items: center; }
+.apple-pay-secret, .apple-pay-guide, .apple-pay-event { border: 1px solid var(--border, #64748b); border-radius: 12px; padding: 1rem; }
+.apple-pay-secret { display: grid; gap: .6rem; }
+.apple-pay-guide summary { cursor: pointer; font-weight: 600; }
+.apple-pay-guide pre { max-width: 100%; overflow-x: auto; font-size: .8rem; padding: .5rem; }
+.apple-pay-guide ol { padding-left: 1.5rem; }
+.apple-pay-guide code, .apple-pay-event small { overflow-wrap: anywhere; }
+.apple-pay-guide a, .apple-pay-event a { text-decoration: underline; }
+.apple-pay-events { display: grid; gap: .8rem; }
+.apple-pay-event { display: grid; gap: .4rem; min-width: 0; }
+.apple-pay-event .button { justify-self: start; }
+.apple-pay-panel ul { display: grid; gap: .6rem; padding-left: 1.2rem; }
+@media (max-width: 540px) { .apple-pay-actions > .button, .apple-pay-actions > label { width: 100%; } }

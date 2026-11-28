@@ -1,5 +1,7 @@
 "use client";
 
+import { clientFetch as fetch } from "@/lib/client-fetch";
+
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ActionProposal } from "@/components/proposal-card";
 

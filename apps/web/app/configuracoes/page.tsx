@@ -6,6 +6,7 @@ import { DemoDatasetControl } from "@/components/demo-dataset-control";
 import { PrivacySettings } from "@/components/privacy-settings";
 import { SecuritySettings } from "@/components/security-settings";
 import { MfaSettings } from "@/components/mfa-settings";
+import { ApplePaySettings } from "@/components/apple-pay-settings";
 
 export default function ConfiguracoesPage() {
   return (
@@ -22,6 +23,7 @@ export default function ConfiguracoesPage() {
         <MfaSettings />
         <SecuritySettings />
         <ThemeSettings />
+        <ApplePaySettings />
         <DemoDatasetControl variant="cleanup" />
         <section className="card settings-info-panel">
           <div>

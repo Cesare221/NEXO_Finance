@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:022C22,30:064E3B,55:000000,78:D4AF37,100:6EE7B7&height=260&section=header&text=NEXO%20FINANCE&fontSize=54&fontColor=ffffff&animation=fadeIn&fontAlignY=37&desc=Seu%20dinheiro.%20Suas%20decisões.%20Tudo%20conectado.&descAlignY=58&descAlign=50" width="100%" alt="Banner Nexo Finance"/>
+<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=000000,064E3B,CA8A04,10B981&height=260&section=header&text=NEXO%20FINANCE&fontSize=54&fontColor=ffffff&animation=fadeIn&fontAlignY=37&desc=Seu%20dinheiro.%20Suas%20decisões.%20Tudo%20conectado.&descAlignY=58&descAlign=50" width="100%" alt="Banner Nexo Finance"/>
 
 <a href="https://git.io/typing-svg">
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=23&pause=1000&color=34D399&center=true&vCenter=true&width=900&lines=Controle+Financeiro+Simples+e+Inteligente;Receitas%2C+Despesas+e+Metas+em+um+só+lugar;Dashboards+para+Decisões+Financeiras;Automações+e+Inteligência+Artificial" alt="Apresentação animada do Nexo Finance"/>
@@ -14,7 +14,7 @@
 
 <br><br>
 
-<a href="#">
+<a href="https://app.nexxofin.com.br/demo">
   <img src="https://img.shields.io/badge/Acessar_Demonstração-111827?style=for-the-badge&logo=vercel&logoColor=34D399&labelColor=020617" alt="Demonstração"/>
 </a>
 <a href="#">
@@ -481,30 +481,30 @@ Como a plataforma trabalha com informações financeiras, segurança e privacida
 - [x] Definição do conceito do produto.
 - [x] Definição da identidade Nexo Finance.
 - [x] Planejamento das principais funcionalidades.
-- [ ] Estrutura inicial do frontend.
-- [ ] Estrutura inicial do backend.
-- [ ] Configuração do banco de dados.
-- [ ] Autenticação de usuários.
+- [x] Estrutura inicial do frontend.
+- [x] Estrutura inicial do backend.
+- [x] Configuração do banco de dados.
+- [x] Autenticação de usuários.
 
 ### Fase 2 — MVP financeiro
 
-- [ ] Dashboard principal.
-- [ ] Cadastro de receitas.
-- [ ] Cadastro de despesas.
-- [ ] Categorias personalizadas.
-- [ ] Contas e saldos.
-- [ ] Filtros e pesquisas.
-- [ ] Relatórios básicos.
-- [ ] Design responsivo.
+- [x] Dashboard principal.
+- [x] Cadastro de receitas.
+- [x] Cadastro de despesas.
+- [x] Categorias personalizadas.
+- [x] Contas e saldos.
+- [x] Filtros e pesquisas.
+- [x] Relatórios básicos.
+- [x] Design responsivo.
 
 ### Fase 3 — Planejamento financeiro
 
-- [ ] Orçamentos por categoria.
-- [ ] Metas financeiras.
-- [ ] Movimentações recorrentes.
-- [ ] Alertas de limite.
-- [ ] Comparativo mensal.
-- [ ] Projeção de saldo.
+- [x] Orçamentos por categoria.
+- [x] Metas financeiras.
+- [x] Movimentações recorrentes.
+- [x] Alertas de limite.
+- [x] Comparativo mensal.
+- [x] Projeção de saldo.
 
 ### Fase 4 — Automações
 
@@ -517,8 +517,8 @@ Como a plataforma trabalha com informações financeiras, segurança e privacida
 
 ### Fase 5 — Inteligência Artificial
 
-- [ ] Categorização automática.
-- [ ] Assistente financeiro conversacional.
+- [x] Categorização automática.
+- [x] Assistente financeiro conversacional.
 - [ ] Resumo mensal inteligente.
 - [ ] Detecção de gastos incomuns.
 - [ ] Sugestões personalizadas.
@@ -573,23 +573,32 @@ planejado:
 
 ### Pré-requisitos
 
-Antes de iniciar, instale:
+- Node.js 22+
+- Python 3.13+
+- uv
+- PostgreSQL
+- Redis
+- Git
 
-- Node.js.
-- npm, pnpm ou yarn.
-- Git.
-- Banco de dados utilizado no projeto.
+### API
+
+```powershell
+cd apps/api
+uv sync --extra dev
+copy .env.example .env
+uv run alembic upgrade head
+uv run uvicorn app.main:app --reload
 
 ### Clone o repositório
 
 ```bash
-git clone https://github.com/Cesare221/NOME-DO-REPOSITORIO.git
+git clone https://github.com/Cesare221/NEXO_Finance.git
 ```
 
 ### Entre na pasta do projeto
 
 ```bash
-cd NOME-DO-REPOSITORIO
+cd NEXO_Finance
 ```
 
 ### Instale as dependências

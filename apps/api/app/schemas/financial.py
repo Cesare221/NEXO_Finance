@@ -136,6 +136,12 @@ class TransactionResponse(BaseModel):
     occurred_on: date
     origin: str
     is_deleted: bool
+    integration_event_id: int | None = None
+    credit_card_id: int | None = None
+    statement_id: int | None = None
+    merchant_original: str | None = None
+    occurred_at: datetime | None = None
+    currency: str | None = None
 
     model_config = {"from_attributes": True}
 

@@ -63,6 +63,12 @@ class Transaction(Base):
     description: Mapped[str | None] = mapped_column(String(500), nullable=True)
     occurred_on: Mapped[date] = mapped_column(Date, nullable=False, index=True)
     origin: Mapped[str] = mapped_column(String(30), nullable=False, default="manual")
+    integration_event_id: Mapped[int | None] = mapped_column(
+        ForeignKey('apple_pay_events.id', ondelete='SET NULL'), unique=True, nullable=True
+    )
+    merchant_original: Mapped[str | None] = mapped_column(String(200))
+    occurred_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    currency: Mapped[str | None] = mapped_column(String(3))
     is_deleted: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()

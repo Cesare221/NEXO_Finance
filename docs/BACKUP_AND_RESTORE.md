@@ -84,18 +84,40 @@ The `scripts/verify_restored_database.py` validates a restored database:
 # Usage
 python scripts/verify_restored_database.py \
   --database-url "postgresql://user:pass@restored-host/db" \
-  --expected-head "c91d4e7a2f10"
+  --expected-head "e3b7a12c9d40" \
+  --json
 ```
 
 **Checks performed**:
 1. ✅ Single Alembic migration head
-2. ✅ Expected migration revision matches
-3. ✅ All 9 required tables exist
+2. ✅ Restored database Alembic revision matches expected head
+3. ✅ All 19 required tables exist
 4. ✅ Row counts for each table
-5. ✅ Zero foreign key orphans (8 relationships checked)
-5. ✅ Read-only mode enforced (no writes possible)
+5. ✅ Zero foreign key orphans across current relationships
+6. ✅ Read-only mode enforced during verification
 
 **Output**: JSON with status and aggregate counts
+
+## Local Restore Drill
+
+Use this rehearsal before or after the Railway restore drill when a local PostgreSQL
+instance is available:
+
+```bash
+cd apps/api
+uv run python ../../scripts/local_restore_drill.py
+```
+
+The script:
+
+1. Creates temporary source and restored databases.
+2. Runs Alembic migrations on the source database.
+3. Seeds one user, account, category, and transaction.
+4. Creates a `pg_dump -Fc` backup.
+5. Restores the dump into an isolated database.
+6. Runs `verify_restored_database.py --json`.
+7. Starts the API against the restored database and checks `/health` and `/ready`.
+8. Drops temporary databases and removes the temporary dump.
 
 ## Backup Validation Schedule
 

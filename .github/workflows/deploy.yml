@@ -63,12 +63,14 @@ jobs:
           npm run build
 
       - name: Deploy API to Railway
+        working-directory: apps/api
         run: |
           npx @railway/cli up --service "${{ secrets.RAILWAY_SERVICE_ID }}" --environment "${{ secrets.RAILWAY_ENVIRONMENT_ID }}" --detach
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
 
       - name: Wait for API readiness
+        working-directory: apps/api
         run: |
           for i in {1..30}; do
             if curl -sf "${{ vars.API_URL }}/ready" | grep -q '"status":"ready"'; then

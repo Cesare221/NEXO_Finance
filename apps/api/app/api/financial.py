@@ -185,6 +185,7 @@ def list_transactions(
     category_id: int | None = None,
     start_date: date | None = None,
     end_date: date | None = None,
+    origin: str | None = Query(default=None, max_length=30),
     current_user: User = Depends(get_verified_user),
     db: Session = Depends(get_db),
 ):
@@ -196,6 +197,7 @@ def list_transactions(
         category_id=category_id,
         start_date=start_date,
         end_date=end_date,
+        origin=origin,
     )
 
 

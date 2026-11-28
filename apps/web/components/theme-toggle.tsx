@@ -1,5 +1,7 @@
 "use client";
 
+import { clientFetch as fetch, isDemoPath } from "@/lib/client-fetch";
+
 import { Moon, Sun } from "lucide-react";
 import { useState } from "react";
 import { useSession } from "@/components/session-profile";
@@ -28,6 +30,11 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
   async function toggleTheme() {
     if (saving) return;
     const nextPreference = isDark ? "light" : "dark";
+    if (isDemoPath(window.location.pathname)) {
+      setPreference(nextPreference);
+      updateUser({...user, theme_preference: nextPreference});
+      return;
+    }
     const previousPreference = preference;
     setSaving(true);
     setError("");
